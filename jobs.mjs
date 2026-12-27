@@ -181,6 +181,34 @@ try {
   await step(33)
   await click('retry')
   assert.equal(await p.evaluate(() => G().policeTime), 120)
+  await step(12)
+  const level = await p.evaluate(() => state.index)
+  await p.evaluate(() => {
+    G().advanceBank(120)
+    step(350)
+  })
+  assert.deepEqual(
+    await p.evaluate(() => [
+      G().film.shot,
+      G().film.guards.length,
+      G().film.units.length,
+      G()
+        .film.people.map((a) => a.name)
+        .sort(),
+    ]),
+    ['surrender', 2, 2, ['Bob', 'Dave', 'Jimmy', 'Kevin', 'Steve', 'You']],
+  )
+  await p.keyboard.press('Space')
+  await click('retry')
+  assert.deepEqual(await p.evaluate(() => [state.index, G().policeTime]), [level, 120])
+  await p.evaluate(() => {
+    const g = G()
+    g.open = true
+    g.loaded = 1
+    g.me.p.set(0, 0.46, 11)
+    g.advanceBank(120)
+  })
+  assert.equal(await p.evaluate(() => G().phase), 'cinematic')
   assert.equal(errors.length, 0)
   console.log('Five hires, full crew loading, boarding, jail and 120s retry passed')
 } finally {

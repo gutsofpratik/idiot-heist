@@ -1,5 +1,6 @@
 import { T, group, box, ball, cyl, sign, ink, gold, light, batch } from './art'
-import { actor } from './actors'
+import { cast, march } from './escort'
+import { bankArrest, raidDuration } from './raid'
 import { flash, patrol, siren } from './police'
 import { fx, hush } from './audio'
 import { burst, updateItems } from './objects'
@@ -8,7 +9,7 @@ import { camera, unit, mix, range, V, cue, thud } from './cinema'
 const PI = Math.PI
 const LINEUP = 2.9,
   JAIL = 5.12,
-  END = 8.03
+  CELL_TIME = 2.91
 // Keep the bigger crews in frame and line faces up with the gaps between the bars.
 const slots = {
   1: [-0.75],
@@ -138,36 +139,6 @@ function surround(g, dt) {
   updateItems(g, dt)
 }
 
-// Build fresh character rigs so the previous ragdoll, disguises or held props
-// cannot distort a shot. Keep the selected outfit and the active crew.
-function cast(g, f) {
-  const make = (name) => actor(g, name, 0, 0, name === 'Officer')
-  const names = g.crew.map((a) => a.name)
-  names.splice(Math.floor(names.length / 2), 0, 'You')
-  f.people = names.map(make)
-  f.guards = [make('Officer'), make('Officer')]
-}
-function march(a, x, z, yaw, t, stride, hands, phase) {
-  const wave = Math.sin(t * 13 + phase) * stride
-  a.root.position.set(x, 0.017 + 0.086 * Math.abs(wave), z)
-  a.root.rotation.y = yaw
-  a.shadow.position.set(x, 0.046, z)
-  a.torso.rotation.z = wave * 0.063
-  a.head.rotation.set(
-    (a.visitor ? 0 : 0.16) + Math.sin(t * 6 + phase) * 0.03,
-    Math.sin(t * 3 + phase) * 0.19,
-    wave * 0.061,
-  )
-  a.mouth.scale.y = a.visitor ? 0.46 : a.name === 'Dave' ? 1.62 : 0.76
-  a.eyes.forEach((e) => (e.scale.y = Math.abs(Math.sin(t * 1.8 + phase)) < 0.048 ? 0.12 : 1))
-  for (const [i, side] of [
-    [0, -1],
-    [2, 1],
-  ]) {
-    a.limbs[i + 1].rotation.x = side * wave * 0.63
-    a.limbs[i].rotation.set(-side * wave * 0.53 * (1 - hands), 0, side * (0.15 + hands * 2.06))
-  }
-}
 function lineup(f, t, x, z, walk, hands) {
   const stride = Math.sin(PI * walk)
   f.people.forEach((a, i) => {
@@ -275,7 +246,7 @@ function lockup(g, t) {
     a.head.rotation.z = (i % 2 ? 1 : -1) * range(t, 2, 2.54) * 0.116
     if (t > 2.47) a.eyes.forEach((e) => (e.scale.y = 1))
   })
-  const adjust = range(t, 2.26, END - JAIL)
+  const adjust = range(t, 2.26, CELL_TIME)
   cellView(g, adjust)
   if (t < 2) {
     g.camera.position.z += 1.81 * (1 - range(t, 0, 2))
@@ -288,18 +259,19 @@ export function crashStep(g, dt) {
   if (!f.t) {
     hush()
     if (g.car) impact(g)
-    else f.t = JAIL
   }
   f.t += dt
-  if (f.t < JAIL) return surround(g, dt)
-  lockup(g, f.t - JAIL)
-  cue(f, 'rattle', JAIL + 1.28, () => fx(153, 385, 0.71, 'sawtooth', 0.12))
-  cue(f, 'lock', JAIL + 1.93, () => {
+  const arrival = g.car ? JAIL : raidDuration
+  if (f.t < arrival) return g.car ? surround(g, dt) : bankArrest(g)
+  f.subtitle = ''
+  lockup(g, f.t - arrival)
+  cue(f, 'rattle', arrival + 1.28, () => fx(153, 385, 0.71, 'sawtooth', 0.12))
+  cue(f, 'lock', arrival + 1.93, () => {
     thud()
     fx(1210, 750, 0.49, 'triangle', 0.21)
-    fx(640, 390, 0.35, 'square', 0.09, 0.14)
+    fx(640, 390, 0.35, 'square', 0.09)
   })
-  if (f.t >= END) cell(g)
+  if (f.t >= arrival + CELL_TIME) cell(g)
 }
 export function reframeCell(g) {
   cellView(g, 1)
@@ -307,7 +279,7 @@ export function reframeCell(g) {
 }
 export function cell(g) {
   g.film ??= {}
-  lockup(g, END - JAIL)
+  lockup(g, CELL_TIME)
   g.film = null
   g.phase = 'jail'
   g.keys.clear()

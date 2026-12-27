@@ -419,7 +419,7 @@ try {
   assert.equal((await pos()).phase, 'drive')
   await p.evaluate(() => {
     const g = getGame()
-    if (g.car.driver!==g.me) throw Error('Manual steering was not restored')
+    if (g.car.driver !== g.me) throw Error('Manual steering was not restored')
     const cover = g.obstacles.find((o) => o.type === 'cover')
     cover.o.position.x = -4
     g.obstacles = [cover]
@@ -455,7 +455,19 @@ try {
   await openLock()
   await step(3602)
   assert.equal((await pos()).phase, 'crash')
-  await step(810)
+  for (const [frames, shot] of [
+    [29, 'response'],
+    [103, 'blockade'],
+    [76, 'police-entry'],
+    [133, 'surrender'],
+    [120, 'bank-escort'],
+    [148, 'cell'],
+  ]) {
+    await step(frames)
+    assert.equal(await p.evaluate(() => getGame().film.shot), shot)
+    await snap('timeout-' + shot)
+  }
+  await step(180)
   assert.equal((await pos()).phase, 'jail')
   await click('pay')
   assert.equal(await p.evaluate(() => testSave.money), banked)
@@ -471,6 +483,8 @@ try {
   assert.equal((await pos()).phase, 'crash')
   assert.equal(await p.locator('#bankTime').count(), 0)
   await step(200)
+  assert.equal(await p.evaluate(() => getGame().film.shot), 'police-entry')
+  await p.keyboard.press('Space')
   assert.equal((await pos()).phase, 'jail')
   await click('retry')
   assert.equal(await p.evaluate(() => getGame().policeTime), 60)
