@@ -1,0 +1,8 @@
+node_modules/
+dist/
+soundtrack/
+*.log
+level*.jpg
+Idiot Heist.html
+.qa/
+*.mp4

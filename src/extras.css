@@ -1,0 +1,108 @@
+#buttons [data-action='base'] {
+  background: linear-gradient(#139ba1, #116574);
+}
+#hud.club
+  :is(
+    .chaos,
+    #gear,
+    #leave,
+    #fire,
+    #alertBar,
+    #caption,
+    #target,
+    #team,
+    #marks,
+    .actions [data-action='key:f']
+  ) {
+  display: none;
+}
+.chatline {
+  font-size: 1.24em;
+  border-left: 4px solid var(--yellow);
+  background: #132644;
+  padding: 0.95em;
+  border-radius: 12px;
+}
+.route {
+  justify-content: flex-start;
+}
+.route button {
+  flex: 1;
+}
+@media (max-width: 620px) {
+  .route {
+    gap: 0.4em;
+  }
+  .route button {
+    padding: 0.55em 0.3em;
+  }
+}
+
+#quip {
+  bottom: 2.5%;
+  left: 12%;
+  right: 18%;
+  text-align: center;
+  color: #ffe463;
+  z-index: 2;
+  font-size: clamp(12px, 1.6vw, 26px);
+  text-shadow: 0 2px 3px #000;
+}
+.reel {
+  background: #162946;
+  color: white;
+  border: 4px solid var(--ink);
+  border-radius: 21px;
+  padding: 1.1em;
+  width: min(92vw, 88vh, 880px);
+  box-shadow: 0 8px #070f23;
+}
+.reel::backdrop {
+  background: #060c1ee8;
+}
+.reel canvas {
+  position: static;
+  display: block;
+  object-fit: contain;
+  max-height: 54vh;
+  width: 100%;
+  background: #080d18;
+  border-radius: 12px;
+}
+.reel input {
+  width: 100%;
+  margin: 1em 0;
+  touch-action: pan-x;
+}
+.reel p {
+  text-align: center;
+  margin-bottom: 0.1em;
+}
+.reel header {
+  margin-bottom: 0.6em;
+}
+button.highlight {
+  color: #76ffeb;
+  margin-bottom: 1.1em;
+}
+@media (max-height: 510px) {
+  .reel {
+    font-size: 11px;
+  }
+  .reel canvas {
+    max-height: 44vh;
+  }
+  .reel p {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .reel {
+    font-size: 13px;
+  }
+  #quip {
+    left: 1%;
+    right: 28%;
+    bottom: 2.7%;
+  }
+}
